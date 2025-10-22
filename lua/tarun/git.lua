@@ -67,7 +67,7 @@ return {
                 map("n", "<leader>hS", "<cmd>Gitsigns stage_buffer<CR>", { desc = "Stage Buffer" })
                 map("n", "<leader>hu", "<cmd>Gitsigns undo_stage_hunk<CR>", { desc = "Undo Stage Hunk" })
                 map("n", "<leader>hR", "<cmd>Gitsigns reset_buffer<CR>", { desc = "Reset Buffer" })
-                map("n", "<leader>hp", "<cmd>Gitsigns preview_hunk<CR>", { desc = "Preview Hunk" })
+                map("n", "<leader>hP", "<cmd>Gitsigns preview_hunk<CR>", { desc = "Preview Hunk" })
                 map("n", "<leader>hl", "<cmd>Gitsigns blame_line<CR>", { desc = "Blame Line" })
                 map("n", "<leader>hd", "<cmd>Gitsigns diffthis<CR>", { desc = "Diff This" })
                 map("n", "<leader>ht", "<cmd>Gitsigns toggle_current_line_blame<CR>", { desc = "Toggle Blame" })
