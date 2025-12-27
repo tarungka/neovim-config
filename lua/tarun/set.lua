@@ -57,6 +57,7 @@ local function set_options()
   vim.opt.undofile = true
   vim.opt.isfname:append("@-@")
   vim.opt.colorcolumn = "100"
+  vim.opt.autoread = true
 end
 
 return set_options

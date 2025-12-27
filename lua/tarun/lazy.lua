@@ -90,6 +90,7 @@ return {
 	require("tarun.treesitter"),
 
 	-- Language specific
+	require("tarun.dadbod"),
 	-- Removed vim-go: conflicts with gopls LSP (gopls provides all functionality)
 	{
 		"iamcco/markdown-preview.nvim",
@@ -180,6 +181,8 @@ return {
 	require("tarun.diffview"),
 	require("tarun.nvim-notify"),
 	require("tarun.bufferline"),
+	require("tarun.snacks"),
+	require("tarun.opencode"),
 	require("tarun.llm"),
 	require("tarun.lazygit"),
 

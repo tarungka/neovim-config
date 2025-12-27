@@ -57,6 +57,7 @@ local function check_tools()
         { cmd = "fd", name = "fd", description = "Fast file finding (Telescope)" },
         { cmd = "node", name = "Node.js", description = "Required for many LSP servers" },
         { cmd = "git", name = "Git", description = "Required for plugin management" },
+        { cmd = "opencode", name = "Opencode CLI", description = "AI assistant CLI tool" },
     }
     
     local missing = {}

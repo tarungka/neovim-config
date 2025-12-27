@@ -39,7 +39,18 @@ return {
 				},
 				lualine_x = { "diagnostics", "encoding", "fileformat", "filetype" },
 				lualine_y = { "progress" },
-				lualine_z = { "location" },
+				lualine_z = {
+					{
+						function()
+							local ok, opencode = pcall(require, "opencode")
+							if ok then
+								return opencode.statusline()
+							end
+							return ""
+						end,
+					},
+					"location",
+				},
 			},
 		})
 	end,
