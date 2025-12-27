@@ -144,6 +144,17 @@ return {
 			-- },
 		})
 
+		cmp.setup.filetype({ "sql", "mysql", "plsql" }, {
+			sources = cmp.config.sources({
+				{ name = "vim-dadbod-completion" },
+				{ name = "nvim_lsp" },
+				{ name = "luasnip" },
+			}, {
+				{ name = "buffer" },
+				{ name = "path" },
+			}),
+		})
+
 		-- Command line completion
 		require("tarun.cmp.cmdline")()
 	end,

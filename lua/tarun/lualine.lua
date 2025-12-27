@@ -13,9 +13,11 @@ return {
 			},
 			sections = {
 				lualine_a = { "mode" },
-				lualine_b = { "branch" }, -- Git branch
+				lualine_b = {
+					"branch", -- Git branch
+					{ "filename", path = 0, symbols = { modified = "", readonly = "", unnamed = "" } }, -- Show just the file name so it fits even in narrow windows
+				},
 				lualine_c = {
-					{ "filename", path = 1 }, -- Show filename with relative path
 					{
 						"diff",
 						symbols = {
@@ -37,7 +39,18 @@ return {
 				},
 				lualine_x = { "diagnostics", "encoding", "fileformat", "filetype" },
 				lualine_y = { "progress" },
-				lualine_z = { "location" },
+				lualine_z = {
+					{
+						function()
+							local ok, opencode = pcall(require, "opencode")
+							if ok then
+								return opencode.statusline()
+							end
+							return ""
+						end,
+					},
+					"location",
+				},
 			},
 		})
 	end,

@@ -35,6 +35,10 @@ return {
     -- Session management
     {
         "rmagatti/auto-session",
+        dependencies = {
+            "nvim-telescope/telescope.nvim",
+            "rmagatti/session-lens",
+        },
         config = function()
             require("auto-session").setup({
                 log_level = "error",
@@ -54,153 +58,61 @@ return {
                 },
             })
 
-            vim.keymap.set("n", "<leader>ss", require("auto-session.session-lens").search_session, {
-                noremap = true,
-                desc = "Search sessions",
-            })
+            local ok, session_lens = pcall(require, "session-lens")
+            if ok then
+                session_lens.setup({
+                    theme_conf = { border = true },
+                    previewer = false,
+                })
+                vim.keymap.set("n", "<leader>ss", session_lens.search_session, {
+                    noremap = true,
+                    desc = "Search sessions",
+                })
+            else
+                vim.notify("session-lens.nvim not available", vim.log.levels.WARN)
+            end
         end,
-    },
-
-    -- Gitsigns for inline git changes
-    {
-        "lewis6991/gitsigns.nvim",
-        event = { "BufReadPre", "BufNewFile" },
-        opts = {
-            signs = {
-                add = { text = "│" },
-                change = { text = "│" },
-                delete = { text = "_" },
-                topdelete = { text = "‾" },
-                changedelete = { text = "~" },
-                untracked = { text = "┆" },
-            },
-            signcolumn = true,
-            numhl = false,
-            linehl = false,
-            word_diff = false,
-            watch_gitdir = {
-                interval = 1000,
-                follow_files = true,
-            },
-            attach_to_untracked = true,
-            current_line_blame = false,
-            current_line_blame_opts = {
-                virt_text = true,
-                virt_text_pos = "eol",
-                delay = 1000,
-                ignore_whitespace = false,
-            },
-            current_line_blame_formatter = "<author>, <author_time:%Y-%m-%d> - <summary>",
-            sign_priority = 6,
-            update_debounce = 100,
-            status_formatter = nil,
-            max_file_length = 40000,
-            preview_config = {
-                border = "single",
-                style = "minimal",
-                relative = "cursor",
-                row = 0,
-                col = 1,
-            },
-            yadm = {
-                enable = false,
-            },
-            on_attach = function(bufnr)
-                local gs = package.loaded.gitsigns
-
-                local function map(mode, l, r, opts)
-                    opts = opts or {}
-                    opts.buffer = bufnr
-                    vim.keymap.set(mode, l, r, opts)
-                end
-
-                -- Navigation
-                map("n", "]c", function()
-                    if vim.wo.diff then
-                        return "]c"
-                    end
-                    vim.schedule(function()
-                        gs.next_hunk()
-                    end)
-                    return "<Ignore>"
-                end, { expr = true, desc = "Next hunk" })
-
-                map("n", "[c", function()
-                    if vim.wo.diff then
-                        return "[c"
-                    end
-                    vim.schedule(function()
-                        gs.prev_hunk()
-                    end)
-                    return "<Ignore>"
-                end, { expr = true, desc = "Previous hunk" })
-
-                -- Actions
-                map("n", "<leader>hs", gs.stage_hunk, { desc = "Stage hunk" })
-                map("n", "<leader>hr", gs.reset_hunk, { desc = "Reset hunk" })
-                map("v", "<leader>hs", function()
-                    gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
-                end, { desc = "Stage hunk" })
-                map("v", "<leader>hr", function()
-                    gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
-                end, { desc = "Reset hunk" })
-                map("n", "<leader>hS", gs.stage_buffer, { desc = "Stage buffer" })
-                map("n", "<leader>hu", gs.undo_stage_hunk, { desc = "Undo stage hunk" })
-                map("n", "<leader>hR", gs.reset_buffer, { desc = "Reset buffer" })
-                map("n", "<leader>hp", gs.preview_hunk, { desc = "Preview hunk" })
-                map("n", "<leader>hb", function()
-                    gs.blame_line({ full = true })
-                end, { desc = "Blame line" })
-                map("n", "<leader>tb", gs.toggle_current_line_blame, { desc = "Toggle blame" })
-                map("n", "<leader>hd", gs.diffthis, { desc = "Diff this" })
-                map("n", "<leader>hD", function()
-                    gs.diffthis("~")
-                end, { desc = "Diff this ~" })
-                map("n", "<leader>td", gs.toggle_deleted, { desc = "Toggle deleted" })
-
-                -- Text object
-                map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", { desc = "Select hunk" })
-            end,
-        },
     },
 
     -- REST client for API testing
-    {
-        "rest-nvim/rest.nvim",
-        dependencies = { "nvim-lua/plenary.nvim" },
-        ft = "http",
-        config = function()
-            require("rest-nvim").setup({
-                result_split_horizontal = false,
-                result_split_in_place = false,
-                skip_ssl_verification = false,
-                encode_url = true,
-                highlight = {
-                    enabled = true,
-                    timeout = 150,
-                },
-                result = {
-                    show_url = true,
-                    show_http_info = true,
-                    show_headers = true,
-                    formatters = {
-                        json = "jq",
-                        html = function(body)
-                            return vim.fn.system({ "tidy", "-i", "-q", "-" }, body)
-                        end,
-                    },
-                },
-                jump_to_request = false,
-                env_file = ".env",
-                custom_dynamic_variables = {},
-                yank_dry_run = true,
-            })
-
-            vim.keymap.set("n", "<leader>rr", "<Plug>RestNvim", { desc = "Run REST request" })
-            vim.keymap.set("n", "<leader>rp", "<Plug>RestNvimPreview", { desc = "Preview REST request" })
-            vim.keymap.set("n", "<leader>rl", "<Plug>RestNvimLast", { desc = "Run last REST request" })
-        end,
-    },
+    -- DISABLED: Complex luarocks dependencies causing installation issues
+    -- Use curl, httpie, or Postman for REST API testing instead
+    -- {
+    --     "rest-nvim/rest.nvim",
+    --     dependencies = { "nvim-lua/plenary.nvim" },
+    --     ft = "http",
+    --     config = function()
+    --         require("rest-nvim").setup({
+    --             result_split_horizontal = false,
+    --             result_split_in_place = false,
+    --             skip_ssl_verification = false,
+    --             encode_url = true,
+    --             highlight = {
+    --                 enabled = true,
+    --                 timeout = 150,
+    --             },
+    --             result = {
+    --                 show_url = true,
+    --                 show_http_info = true,
+    --                 show_headers = true,
+    --                 formatters = {
+    --                     json = "jq",
+    --                     html = function(body)
+    --                         return vim.fn.system({ "tidy", "-i", "-q", "-" }, body)
+    --                     end,
+    --                 },
+    --             },
+    --             jump_to_request = false,
+    --             env_file = ".env",
+    --             custom_dynamic_variables = {},
+    --             yank_dry_run = true,
+    --         })
+    --
+    --         vim.keymap.set("n", "<leader>rr", "<Plug>RestNvim", { desc = "Run REST request" })
+    --         vim.keymap.set("n", "<leader>rp", "<Plug>RestNvimPreview", { desc = "Preview REST request" })
+    --         vim.keymap.set("n", "<leader>rl", "<Plug>RestNvimLast", { desc = "Run last REST request" })
+    --     end,
+    -- },
 
     -- Better marks
     {
